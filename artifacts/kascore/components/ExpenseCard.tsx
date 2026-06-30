@@ -49,7 +49,7 @@ export function ExpenseCard({ expense, onEdit, onDelete }: ExpenseCardProps) {
       </View>
       <View style={styles.right}>
         <Text style={[styles.amount, { color: colors.destructive }]}>
-          PKR {expense.amount.toLocaleString()}
+          ₹{expense.amount.toLocaleString()}
         </Text>
         <View style={styles.actions}>
           <TouchableOpacity onPress={onEdit} style={styles.action}>

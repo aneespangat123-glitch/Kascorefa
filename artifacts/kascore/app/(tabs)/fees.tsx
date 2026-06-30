@@ -127,7 +127,7 @@ export default function FeesScreen() {
       <View style={[styles.summaryRow]}>
         <View style={[styles.summaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.summaryNum, { color: colors.primary }]}>
-            PKR {totalCollected.toLocaleString()}
+            ₹{totalCollected.toLocaleString()}
           </Text>
           <Text style={[styles.summaryLbl, { color: colors.mutedForeground }]}>Collected</Text>
         </View>
@@ -232,7 +232,7 @@ export default function FeesScreen() {
               ))}
             </ScrollView>
 
-            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Amount (PKR)</Text>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Amount (₹)</Text>
             <TextInput
               style={[styles.textInput, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.input }]}
               placeholder="e.g. 2500"

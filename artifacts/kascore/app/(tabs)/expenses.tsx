@@ -119,7 +119,7 @@ export default function ExpensesScreen() {
         <View>
           <Text style={[styles.title, { color: colors.foreground }]}>Expenses</Text>
           <Text style={[styles.monthTotal, { color: colors.destructive }]}>
-            This month: PKR {totalMonth.toLocaleString()}
+            This month: ₹{totalMonth.toLocaleString()}
           </Text>
         </View>
         <TouchableOpacity
@@ -183,7 +183,7 @@ export default function ExpensesScreen() {
                 onChangeText={(v) => setForm((f) => ({ ...f, title: v }))}
               />
 
-              <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Amount (PKR)</Text>
+              <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Amount (₹)</Text>
               <TextInput
                 style={[styles.textInput, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.input }]}
                 placeholder="e.g. 15000"

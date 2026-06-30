@@ -111,7 +111,7 @@ export default function DashboardScreen() {
         <View style={styles.row}>
           <StatCard
             label="Fee Collected"
-            value={`PKR ${(stats.monthlyFees / 1000).toFixed(0)}K`}
+            value={`₹${(stats.monthlyFees / 1000).toFixed(0)}K`}
             icon="cash-multiple"
             iconColor="#00D964"
           />
@@ -127,14 +127,14 @@ export default function DashboardScreen() {
         <View style={styles.row}>
           <StatCard
             label="Expenses"
-            value={`PKR ${(stats.monthlyExpenses / 1000).toFixed(0)}K`}
+            value={`₹${(stats.monthlyExpenses / 1000).toFixed(0)}K`}
             icon="receipt"
             iconColor="#FF4545"
           />
           <View style={{ width: 12 }} />
           <StatCard
             label="Net Income"
-            value={`PKR ${(stats.netIncome / 1000).toFixed(0)}K`}
+            value={`₹${(stats.netIncome / 1000).toFixed(0)}K`}
             icon="trending-up"
             iconColor={stats.netIncome >= 0 ? "#00D964" : "#FF4545"}
           />

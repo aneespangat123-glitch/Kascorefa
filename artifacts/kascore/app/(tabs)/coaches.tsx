@@ -163,7 +163,7 @@ export default function CoachesScreen() {
               {[
                 { label: "Full Name", key: "name", placeholder: "e.g. Ahmed Ali", kb: "default" },
                 { label: "Phone", key: "phone", placeholder: "e.g. 03001234567", kb: "phone-pad" },
-                { label: "Monthly Salary (PKR)", key: "salary", placeholder: "e.g. 30000", kb: "numeric" },
+                { label: "Monthly Salary (₹)", key: "salary", placeholder: "e.g. 30000", kb: "numeric" },
                 { label: "Joining Date", key: "joiningDate", placeholder: "YYYY-MM-DD", kb: "default" },
               ].map(({ label, key, placeholder, kb }) => (
                 <View key={key}>

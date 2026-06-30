@@ -37,7 +37,7 @@ export function FeeCard({ payment, onDelete }: FeeCardProps) {
       </View>
       <View style={styles.right}>
         <Text style={[styles.amount, { color: colors.primary }]}>
-          PKR {payment.amount.toLocaleString()}
+          ₹{payment.amount.toLocaleString()}
         </Text>
         <TouchableOpacity onPress={onDelete}>
           <Feather name="trash-2" size={15} color={colors.destructive} />

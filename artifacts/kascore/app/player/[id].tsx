@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
-const BATCHES = ["U-7","U-9","U-11","U-13","U-15","U-17","U-19","Senior"];
+const BATCHES = ["Junior", "Senior"];
 
 function getAge(dob: string): number {
   const today = new Date();

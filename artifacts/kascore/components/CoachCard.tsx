@@ -22,7 +22,7 @@ export function CoachCard({ coach, onEdit, onDelete }: CoachCardProps) {
           {coach.specialization}
         </Text>
         <Text style={[styles.sub, { color: colors.primary }]}>
-          PKR {coach.salary.toLocaleString()}/month
+          ₹{coach.salary.toLocaleString()}/month
         </Text>
       </View>
       <View style={styles.actions}>
