@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "KASCORE Soccer Academy",
-    "slug": "kascore",
+    "name": "Kascore Fa",
+    "slug": "kascorefa",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "kascore",
+    "scheme": "kascorefa",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
@@ -18,7 +18,8 @@
       "infoPlist": {
         "NSCameraUsageDescription": "KASCORE uses the camera to take player profile photos.",
         "NSPhotoLibraryUsageDescription": "KASCORE accesses your photo library to select player profile photos."
-      }
+      },
+      "bundleIdentifier": "com.kascorefa.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -30,10 +31,10 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
-      "package": "com.kascore.academy"
+      "package": "com.kascorefa.app"
     },
     "web": {
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       [
