@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "AmZOnO_LhE9HkJuIsfeD6"
+uri = "file://artifacts/kascore/assets/images/icon.png"
+type = "image"
+title = "kascore soccer academy icon"

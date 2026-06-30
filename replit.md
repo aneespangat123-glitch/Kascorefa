@@ -1,6 +1,6 @@
-# [Project name]
+# KASCORE Soccer Academy
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A complete Android app for KASCORE Soccer Academy — manage players, attendance, fees, coaches, and expenses with local storage.
 
 ## Run & Operate
 
@@ -19,26 +19,48 @@ _Replace the heading above with the project's name, and this line with one sente
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Mobile: Expo (React Native) with AsyncStorage
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/kascore/` — Expo mobile app
+- `artifacts/kascore/app/` — Expo Router screens
+- `artifacts/kascore/context/` — AuthContext, AppContext (data management)
+- `artifacts/kascore/components/` — Reusable UI components
+- `artifacts/kascore/types/index.ts` — Shared TypeScript types
+- `artifacts/kascore/constants/colors.ts` — Green/black football theme
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- All data stored locally via `@react-native-async-storage/async-storage` — no backend required
+- Admin auth hardcoded: `admin` / `kascore123` — persisted to AsyncStorage
+- Charts built from scratch using React Native Views (no third-party chart libs needed)
+- UUID generation uses `Date.now() + Math.random()` pattern (no uuid package — crashes on Android)
+- Dark theme enforced in both light/dark keys of colors.ts
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Admin login screen
+- Dashboard with 8 stat cards (players, attendance, fees, expenses, net income)
+- Player Management: photo, name, DOB, age, parent, phone, address, batch, jersey
+- Daily Attendance: date navigation, tap-to-toggle present/absent per player
+- Fee Collection: monthly filter, record payments, payment history per player
+- Coaches Management: add/edit/delete with specialization and salary
+- Expenses Management: categorized expenses with edit support
+- Reports: 5 bar charts (monthly fees, expenses, net income, category breakdown, attendance rate)
+- 6-tab bottom navigation
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Green and black football theme
+- Local SQLite-style storage (implemented with AsyncStorage)
+- No Firebase, no internet required
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Do not use `uuid` package — crashes on Android/iOS
+- `expo-image-picker` requires `expo-image-picker` plugin in `app.json`
+- App forces dark mode via `userInterfaceStyle: "dark"` in app.json
 
 ## Pointers
 
