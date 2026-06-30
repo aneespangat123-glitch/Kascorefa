@@ -2,21 +2,15 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useMemo, useState } from "react";
 import {
-  Alert,
-  FlatList,
-  Modal,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  Alert, FlatList, Modal, Platform, ScrollView,
+  StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AcademyLogo } from "@/components/AcademyLogo";
 import { FeeCard } from "@/components/FeeCard";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import { shareFeesCSV } from "@/utils/exportData";
 import { FeePayment } from "@/types";
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -36,11 +30,9 @@ export default function FeesScreen() {
   const [filterMonth, setFilterMonth] = useState(now.getMonth() + 1);
   const [filterYear, setFilterYear] = useState(now.getFullYear());
   const [modalVisible, setModalVisible] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [form, setForm] = useState({
-    playerId: "",
-    amount: "",
-    paymentMethod: "cash" as FeePayment["paymentMethod"],
-    notes: "",
+    playerId: "", amount: "", paymentMethod: "cash" as FeePayment["paymentMethod"], notes: "",
   });
 
   const monthPayments = useMemo(
@@ -58,24 +50,16 @@ export default function FeesScreen() {
   };
 
   const handleAdd = async () => {
-    if (!form.playerId) {
-      Alert.alert("Select a player");
-      return;
-    }
+    if (!form.playerId) { Alert.alert("Select a player"); return; }
     if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0) {
-      Alert.alert("Enter a valid amount");
-      return;
+      Alert.alert("Enter a valid amount"); return;
     }
     const player = players.find((p) => p.id === form.playerId);
     if (!player) return;
     await addFeePayment({
-      playerId: form.playerId,
-      playerName: player.name,
-      amount: Number(form.amount),
-      month: filterMonth,
-      year: filterYear,
-      paidDate: today(),
-      paymentMethod: form.paymentMethod,
+      playerId: form.playerId, playerName: player.name,
+      amount: Number(form.amount), month: filterMonth, year: filterYear,
+      paidDate: today(), paymentMethod: form.paymentMethod,
       notes: form.notes.trim() || undefined,
     });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -98,18 +82,34 @@ export default function FeesScreen() {
     else setFilterMonth((m) => m + 1);
   };
 
+  const handleExport = async () => {
+    if (!feePayments.length) { Alert.alert("No fee records to export"); return; }
+    setExporting(true);
+    try { await shareFeesCSV(feePayments); }
+    catch (e) { Alert.alert("Export failed", String(e)); }
+    finally { setExporting(false); }
+  };
+
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 12, borderBottomColor: colors.border }]}>
-        <Text style={[styles.title, { color: colors.foreground }]}>Fees</Text>
-        <TouchableOpacity
-          onPress={() => openModal()}
-          style={[styles.addBtn, { backgroundColor: colors.primary }]}
-        >
-          <Feather name="plus" size={20} color="#000" />
-        </TouchableOpacity>
+        <View style={styles.headerLeft}>
+          <AcademyLogo size={28} />
+          <Text style={[styles.title, { color: colors.foreground }]}>Fees</Text>
+        </View>
+        <View style={styles.headerRight}>
+          <TouchableOpacity
+            onPress={handleExport} disabled={exporting}
+            style={[styles.iconBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+          >
+            <MaterialCommunityIcons name="microsoft-excel" size={18} color="#4B9CD3" />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => openModal()} style={[styles.addBtn, { backgroundColor: colors.primary }]}>
+            <Feather name="plus" size={20} color="#000" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={[styles.monthBar, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -124,37 +124,28 @@ export default function FeesScreen() {
         </TouchableOpacity>
       </View>
 
-      <View style={[styles.summaryRow]}>
+      <View style={styles.summaryRow}>
         <View style={[styles.summaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.summaryNum, { color: colors.primary }]}>
-            ₹{totalCollected.toLocaleString()}
-          </Text>
+          <Text style={[styles.summaryNum, { color: colors.primary }]}>₹{totalCollected.toLocaleString()}</Text>
           <Text style={[styles.summaryLbl, { color: colors.mutedForeground }]}>Collected</Text>
         </View>
         <View style={[styles.summaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.summaryNum, { color: colors.warning ?? "#FFB700" }]}>
-            {unpaidPlayers.length}
-          </Text>
+          <Text style={[styles.summaryNum, { color: "#FFB700" }]}>{unpaidPlayers.length}</Text>
           <Text style={[styles.summaryLbl, { color: colors.mutedForeground }]}>Pending</Text>
         </View>
         <View style={[styles.summaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.summaryNum, { color: colors.mutedForeground }]}>
-            {monthPayments.length}
-          </Text>
+          <Text style={[styles.summaryNum, { color: colors.mutedForeground }]}>{monthPayments.length}</Text>
           <Text style={[styles.summaryLbl, { color: colors.mutedForeground }]}>Paid</Text>
         </View>
       </View>
 
-      {unpaidPlayers.length > 0 ? (
+      {unpaidPlayers.length > 0 && (
         <View style={styles.unpaidSection}>
-          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
-            Pending Payments
-          </Text>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Pending Payments</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.unpaidRow}>
             {unpaidPlayers.map((p) => (
               <TouchableOpacity
-                key={p.id}
-                onPress={() => openModal(p.id)}
+                key={p.id} onPress={() => openModal(p.id)}
                 style={[styles.unpaidChip, { backgroundColor: colors.card, borderColor: colors.border }]}
               >
                 <Text style={[styles.unpaidName, { color: colors.foreground }]}>{p.name}</Text>
@@ -163,7 +154,7 @@ export default function FeesScreen() {
             ))}
           </ScrollView>
         </View>
-      ) : null}
+      )}
 
       <Text style={[styles.sectionLabel, { color: colors.mutedForeground, paddingHorizontal: 16 }]}>
         Payment History
@@ -172,31 +163,19 @@ export default function FeesScreen() {
       <FlatList
         data={monthPayments}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <FeeCard payment={item} onDelete={() => handleDelete(item.id)} />
-        )}
-        contentContainerStyle={[
-          styles.list,
-          { paddingBottom: (Platform.OS === "web" ? 84 : 70) + insets.bottom },
-        ]}
+        renderItem={({ item }) => <FeeCard payment={item} onDelete={() => handleDelete(item.id)} />}
+        contentContainerStyle={[styles.list, { paddingBottom: (Platform.OS === "web" ? 84 : 70) + insets.bottom }]}
         showsVerticalScrollIndicator={false}
         scrollEnabled={!!monthPayments.length}
         ListEmptyComponent={
           <View style={styles.empty}>
             <MaterialCommunityIcons name="cash-multiple" size={48} color={colors.border} />
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              No payments this month
-            </Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No payments this month</Text>
           </View>
         }
       />
 
-      <Modal
-        visible={modalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setModalVisible(false)}
-      >
+      <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={() => setModalVisible(false)}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.modalHeader}>
@@ -210,22 +189,13 @@ export default function FeesScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.playerPicker}>
               {players.map((p) => (
                 <TouchableOpacity
-                  key={p.id}
-                  onPress={() => setForm((f) => ({ ...f, playerId: p.id }))}
-                  style={[
-                    styles.playerChip,
-                    {
-                      backgroundColor: form.playerId === p.id ? colors.primary : colors.input,
-                      borderColor: form.playerId === p.id ? colors.primary : colors.border,
-                    },
-                  ]}
+                  key={p.id} onPress={() => setForm((f) => ({ ...f, playerId: p.id }))}
+                  style={[styles.playerChip, {
+                    backgroundColor: form.playerId === p.id ? colors.primary : colors.input,
+                    borderColor: form.playerId === p.id ? colors.primary : colors.border,
+                  }]}
                 >
-                  <Text
-                    style={[
-                      styles.playerChipText,
-                      { color: form.playerId === p.id ? "#000" : colors.foreground },
-                    ]}
-                  >
+                  <Text style={[styles.playerChipText, { color: form.playerId === p.id ? "#000" : colors.foreground }]}>
                     {p.name}
                   </Text>
                 </TouchableOpacity>
@@ -235,10 +205,8 @@ export default function FeesScreen() {
             <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Amount (₹)</Text>
             <TextInput
               style={[styles.textInput, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.input }]}
-              placeholder="e.g. 2500"
-              placeholderTextColor={colors.mutedForeground}
-              value={form.amount}
-              onChangeText={(v) => setForm((f) => ({ ...f, amount: v }))}
+              placeholder="e.g. 2500" placeholderTextColor={colors.mutedForeground}
+              value={form.amount} onChangeText={(v) => setForm((f) => ({ ...f, amount: v }))}
               keyboardType="numeric"
             />
 
@@ -246,22 +214,13 @@ export default function FeesScreen() {
             <View style={styles.methodRow}>
               {PAYMENT_METHODS.map((m) => (
                 <TouchableOpacity
-                  key={m}
-                  onPress={() => setForm((f) => ({ ...f, paymentMethod: m }))}
-                  style={[
-                    styles.methodChip,
-                    {
-                      backgroundColor: form.paymentMethod === m ? colors.primary : colors.input,
-                      borderColor: form.paymentMethod === m ? colors.primary : colors.border,
-                    },
-                  ]}
+                  key={m} onPress={() => setForm((f) => ({ ...f, paymentMethod: m }))}
+                  style={[styles.methodChip, {
+                    backgroundColor: form.paymentMethod === m ? colors.primary : colors.input,
+                    borderColor: form.paymentMethod === m ? colors.primary : colors.border,
+                  }]}
                 >
-                  <Text
-                    style={[
-                      styles.methodText,
-                      { color: form.paymentMethod === m ? "#000" : colors.foreground },
-                    ]}
-                  >
+                  <Text style={[styles.methodText, { color: form.paymentMethod === m ? "#000" : colors.foreground }]}>
                     {m.charAt(0).toUpperCase() + m.slice(1)}
                   </Text>
                 </TouchableOpacity>
@@ -271,16 +230,11 @@ export default function FeesScreen() {
             <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Notes (optional)</Text>
             <TextInput
               style={[styles.textInput, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.input }]}
-              placeholder="e.g. Partial payment"
-              placeholderTextColor={colors.mutedForeground}
-              value={form.notes}
-              onChangeText={(v) => setForm((f) => ({ ...f, notes: v }))}
+              placeholder="e.g. Partial payment" placeholderTextColor={colors.mutedForeground}
+              value={form.notes} onChangeText={(v) => setForm((f) => ({ ...f, notes: v }))}
             />
 
-            <TouchableOpacity
-              style={[styles.submitBtn, { backgroundColor: colors.primary }]}
-              onPress={handleAdd}
-            >
+            <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.primary }]} onPress={handleAdd}>
               <Text style={styles.submitText}>Record Payment</Text>
             </TouchableOpacity>
           </View>
@@ -292,31 +246,17 @@ export default function FeesScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-  },
-  title: { fontSize: 26, fontFamily: "Inter_700Bold" },
-  addBtn: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  monthBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginHorizontal: 16,
-    marginTop: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-  },
+  header: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 16, borderBottomWidth: 1 },
+  headerLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
+  headerRight: { flexDirection: "row", gap: 8 },
+  title: { fontSize: 24, fontFamily: "Inter_700Bold" },
+  iconBtn: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1 },
+  addBtn: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  monthBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: 16, marginTop: 14, borderRadius: 12, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 14 },
   monthText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
   summaryRow: { flexDirection: "row", gap: 10, paddingHorizontal: 16, marginTop: 12 },
   summaryCard: { flex: 1, borderRadius: 12, borderWidth: 1, padding: 12, alignItems: "center" },
-  summaryNum: { fontSize: 20, fontFamily: "Inter_700Bold" },
+  summaryNum: { fontSize: 18, fontFamily: "Inter_700Bold" },
   summaryLbl: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
   unpaidSection: { marginTop: 14 },
   sectionLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold", letterSpacing: 1, textTransform: "uppercase", marginBottom: 8, marginTop: 14 },

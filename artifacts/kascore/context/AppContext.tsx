@@ -8,6 +8,16 @@ import {
   Player,
 } from "@/types";
 
+export interface BackupData {
+  version: string;
+  exportedAt: string;
+  players: Player[];
+  coaches: Coach[];
+  attendanceRecords: AttendanceRecord[];
+  feePayments: FeePayment[];
+  expenses: Expense[];
+}
+
 interface AppContextType {
   players: Player[];
   coaches: Coach[];
@@ -27,6 +37,8 @@ interface AppContextType {
   addExpense: (e: Omit<Expense, "id">) => Promise<void>;
   updateExpense: (e: Expense) => Promise<void>;
   deleteExpense: (id: string) => Promise<void>;
+  exportAllData: () => BackupData;
+  restoreAllData: (data: BackupData) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -79,65 +91,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const addPlayer = useCallback(async (p: Omit<Player, "id" | "createdAt">) => {
     const newPlayer: Player = { ...p, id: genId(), createdAt: new Date().toISOString() };
-    setPlayers((prev) => {
-      const updated = [...prev, newPlayer];
-      persist(KEYS.players, updated);
-      return updated;
-    });
+    setPlayers((prev) => { const u = [...prev, newPlayer]; persist(KEYS.players, u); return u; });
   }, []);
 
   const updatePlayer = useCallback(async (p: Player) => {
-    setPlayers((prev) => {
-      const updated = prev.map((x) => (x.id === p.id ? p : x));
-      persist(KEYS.players, updated);
-      return updated;
-    });
+    setPlayers((prev) => { const u = prev.map((x) => (x.id === p.id ? p : x)); persist(KEYS.players, u); return u; });
   }, []);
 
   const deletePlayer = useCallback(async (id: string) => {
-    setPlayers((prev) => {
-      const updated = prev.filter((x) => x.id !== id);
-      persist(KEYS.players, updated);
-      return updated;
-    });
+    setPlayers((prev) => { const u = prev.filter((x) => x.id !== id); persist(KEYS.players, u); return u; });
   }, []);
 
   const addCoach = useCallback(async (c: Omit<Coach, "id">) => {
     const newCoach: Coach = { ...c, id: genId() };
-    setCoaches((prev) => {
-      const updated = [...prev, newCoach];
-      persist(KEYS.coaches, updated);
-      return updated;
-    });
+    setCoaches((prev) => { const u = [...prev, newCoach]; persist(KEYS.coaches, u); return u; });
   }, []);
 
   const updateCoach = useCallback(async (c: Coach) => {
-    setCoaches((prev) => {
-      const updated = prev.map((x) => (x.id === c.id ? c : x));
-      persist(KEYS.coaches, updated);
-      return updated;
-    });
+    setCoaches((prev) => { const u = prev.map((x) => (x.id === c.id ? c : x)); persist(KEYS.coaches, u); return u; });
   }, []);
 
   const deleteCoach = useCallback(async (id: string) => {
-    setCoaches((prev) => {
-      const updated = prev.filter((x) => x.id !== id);
-      persist(KEYS.coaches, updated);
-      return updated;
-    });
+    setCoaches((prev) => { const u = prev.filter((x) => x.id !== id); persist(KEYS.coaches, u); return u; });
   }, []);
 
   const saveAttendance = useCallback(async (date: string, entries: AttendanceRecord["entries"]) => {
     setAttendanceRecords((prev) => {
-      const existing = prev.findIndex((r) => r.date === date);
-      let updated: AttendanceRecord[];
-      if (existing >= 0) {
-        updated = prev.map((r) => (r.date === date ? { ...r, entries } : r));
-      } else {
-        updated = [...prev, { id: genId(), date, entries }];
-      }
-      persist(KEYS.attendance, updated);
-      return updated;
+      const idx = prev.findIndex((r) => r.date === date);
+      const u = idx >= 0
+        ? prev.map((r) => (r.date === date ? { ...r, entries } : r))
+        : [...prev, { id: genId(), date, entries }];
+      persist(KEYS.attendance, u);
+      return u;
     });
   }, []);
 
@@ -148,70 +133,67 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const addFeePayment = useCallback(async (f: Omit<FeePayment, "id">) => {
     const newFee: FeePayment = { ...f, id: genId() };
-    setFeePayments((prev) => {
-      const updated = [...prev, newFee];
-      persist(KEYS.fees, updated);
-      return updated;
-    });
+    setFeePayments((prev) => { const u = [...prev, newFee]; persist(KEYS.fees, u); return u; });
   }, []);
 
   const deleteFeePayment = useCallback(async (id: string) => {
-    setFeePayments((prev) => {
-      const updated = prev.filter((x) => x.id !== id);
-      persist(KEYS.fees, updated);
-      return updated;
-    });
+    setFeePayments((prev) => { const u = prev.filter((x) => x.id !== id); persist(KEYS.fees, u); return u; });
   }, []);
 
   const addExpense = useCallback(async (e: Omit<Expense, "id">) => {
     const newExpense: Expense = { ...e, id: genId() };
-    setExpenses((prev) => {
-      const updated = [...prev, newExpense];
-      persist(KEYS.expenses, updated);
-      return updated;
-    });
+    setExpenses((prev) => { const u = [...prev, newExpense]; persist(KEYS.expenses, u); return u; });
   }, []);
 
   const updateExpense = useCallback(async (e: Expense) => {
-    setExpenses((prev) => {
-      const updated = prev.map((x) => (x.id === e.id ? e : x));
-      persist(KEYS.expenses, updated);
-      return updated;
-    });
+    setExpenses((prev) => { const u = prev.map((x) => (x.id === e.id ? e : x)); persist(KEYS.expenses, u); return u; });
   }, []);
 
   const deleteExpense = useCallback(async (id: string) => {
-    setExpenses((prev) => {
-      const updated = prev.filter((x) => x.id !== id);
-      persist(KEYS.expenses, updated);
-      return updated;
-    });
+    setExpenses((prev) => { const u = prev.filter((x) => x.id !== id); persist(KEYS.expenses, u); return u; });
+  }, []);
+
+  const exportAllData = useCallback((): BackupData => ({
+    version: "1.0",
+    exportedAt: new Date().toISOString(),
+    players,
+    coaches,
+    attendanceRecords,
+    feePayments,
+    expenses,
+  }), [players, coaches, attendanceRecords, feePayments, expenses]);
+
+  const restoreAllData = useCallback(async (data: BackupData) => {
+    const p = data.players ?? [];
+    const c = data.coaches ?? [];
+    const a = data.attendanceRecords ?? [];
+    const f = data.feePayments ?? [];
+    const e = data.expenses ?? [];
+    await Promise.all([
+      persist(KEYS.players, p),
+      persist(KEYS.coaches, c),
+      persist(KEYS.attendance, a),
+      persist(KEYS.fees, f),
+      persist(KEYS.expenses, e),
+    ]);
+    setPlayers(p);
+    setCoaches(c);
+    setAttendanceRecords(a);
+    setFeePayments(f);
+    setExpenses(e);
   }, []);
 
   return (
-    <AppContext.Provider
-      value={{
-        players,
-        coaches,
-        attendanceRecords,
-        feePayments,
-        expenses,
-        addPlayer,
-        updatePlayer,
-        deletePlayer,
-        addCoach,
-        updateCoach,
-        deleteCoach,
-        saveAttendance,
-        getAttendanceForDate,
-        addFeePayment,
-        deleteFeePayment,
-        addExpense,
-        updateExpense,
-        deleteExpense,
-        isLoading,
-      }}
-    >
+    <AppContext.Provider value={{
+      players, coaches, attendanceRecords, feePayments, expenses,
+      addPlayer, updatePlayer, deletePlayer,
+      addCoach, updateCoach, deleteCoach,
+      saveAttendance, getAttendanceForDate,
+      addFeePayment, deleteFeePayment,
+      addExpense, updateExpense, deleteExpense,
+      exportAllData, restoreAllData,
+      isLoading,
+    }}>
       {children}
     </AppContext.Provider>
   );

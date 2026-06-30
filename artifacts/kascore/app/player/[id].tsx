@@ -4,17 +4,11 @@ import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-  Alert,
-  Image,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  Alert, Image, Platform, ScrollView,
+  StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AcademyLogo } from "@/components/AcademyLogo";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -38,27 +32,16 @@ export default function PlayerDetailScreen() {
   const player = players.find((p) => p.id === id);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
-    name: "",
-    dateOfBirth: "",
-    parentName: "",
-    phone: "",
-    address: "",
-    batch: "",
-    jerseyNumber: "",
-    photoUri: "",
+    name: "", dateOfBirth: "", parentName: "", phone: "",
+    address: "", batch: "", jerseyNumber: "", photoUri: "",
   });
 
   useEffect(() => {
     if (player) {
       setForm({
-        name: player.name,
-        dateOfBirth: player.dateOfBirth,
-        parentName: player.parentName,
-        phone: player.phone,
-        address: player.address,
-        batch: player.batch,
-        jerseyNumber: player.jerseyNumber,
-        photoUri: player.photoUri ?? "",
+        name: player.name, dateOfBirth: player.dateOfBirth, parentName: player.parentName,
+        phone: player.phone, address: player.address, batch: player.batch,
+        jerseyNumber: player.jerseyNumber, photoUri: player.photoUri ?? "",
       });
     }
   }, [player]);
@@ -73,31 +56,46 @@ export default function PlayerDetailScreen() {
 
   const pickPhoto = async () => {
     if (Platform.OS === "web") { Alert.alert("Photo upload not supported on web"); return; }
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") return;
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (!result.canceled && result.assets[0]) {
-      setForm((f) => ({ ...f, photoUri: result.assets[0].uri }));
-    }
+    Alert.alert("Change Photo", "Choose photo source", [
+      {
+        text: "Camera",
+        onPress: async () => {
+          const { status } = await ImagePicker.requestCameraPermissionsAsync();
+          if (status !== "granted") { Alert.alert("Camera permission needed"); return; }
+          const result = await ImagePicker.launchCameraAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true, aspect: [1, 1], quality: 0.7,
+          });
+          if (!result.canceled && result.assets[0]) {
+            setForm((f) => ({ ...f, photoUri: result.assets[0].uri }));
+          }
+        },
+      },
+      {
+        text: "Gallery",
+        onPress: async () => {
+          const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+          if (status !== "granted") { Alert.alert("Gallery permission needed"); return; }
+          const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true, aspect: [1, 1], quality: 0.7,
+          });
+          if (!result.canceled && result.assets[0]) {
+            setForm((f) => ({ ...f, photoUri: result.assets[0].uri }));
+          }
+        },
+      },
+      { text: "Cancel", style: "cancel" },
+    ]);
   };
 
   const handleSave = async () => {
     if (!form.name.trim()) { Alert.alert("Enter player name"); return; }
     await updatePlayer({
-      ...player,
-      name: form.name.trim(),
-      dateOfBirth: form.dateOfBirth,
-      parentName: form.parentName.trim(),
-      phone: form.phone.trim(),
-      address: form.address.trim(),
-      batch: form.batch,
-      jerseyNumber: form.jerseyNumber.trim(),
-      photoUri: form.photoUri || undefined,
+      ...player, name: form.name.trim(), dateOfBirth: form.dateOfBirth,
+      parentName: form.parentName.trim(), phone: form.phone.trim(),
+      address: form.address.trim(), batch: form.batch,
+      jerseyNumber: form.jerseyNumber.trim(), photoUri: form.photoUri || undefined,
     });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setEditing(false);
@@ -106,14 +104,7 @@ export default function PlayerDetailScreen() {
   const handleDelete = () => {
     Alert.alert("Remove Player", `Remove ${player.name}?`, [
       { text: "Cancel", style: "cancel" },
-      {
-        text: "Remove",
-        style: "destructive",
-        onPress: async () => {
-          await deletePlayer(player.id);
-          router.back();
-        },
-      },
+      { text: "Remove", style: "destructive", onPress: async () => { await deletePlayer(player.id); router.back(); } },
     ]);
   };
 
@@ -125,7 +116,10 @@ export default function PlayerDetailScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>Player Profile</Text>
+        <View style={styles.headerCenter}>
+          <AcademyLogo size={22} />
+          <Text style={[styles.title, { color: colors.foreground }]}>Player Profile</Text>
+        </View>
         <View style={styles.headerActions}>
           {editing ? (
             <TouchableOpacity onPress={handleSave} style={[styles.actionBtn, { backgroundColor: colors.primary }]}>
@@ -206,15 +200,11 @@ export default function PlayerDetailScreen() {
             <View style={styles.batchRow}>
               {BATCHES.map((b) => (
                 <TouchableOpacity
-                  key={b}
-                  onPress={() => setForm((f) => ({ ...f, batch: b }))}
-                  style={[
-                    styles.batchChip,
-                    {
-                      backgroundColor: form.batch === b ? colors.primary : colors.input,
-                      borderColor: form.batch === b ? colors.primary : colors.border,
-                    },
-                  ]}
+                  key={b} onPress={() => setForm((f) => ({ ...f, batch: b }))}
+                  style={[styles.batchChip, {
+                    backgroundColor: form.batch === b ? colors.primary : colors.input,
+                    borderColor: form.batch === b ? colors.primary : colors.border,
+                  }]}
                 >
                   <Text style={{ color: form.batch === b ? "#000" : colors.foreground, fontSize: 13, fontFamily: "Inter_500Medium" }}>
                     {b}
@@ -252,15 +242,9 @@ export default function PlayerDetailScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-  },
+  header: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 16, borderBottomWidth: 1 },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  headerCenter: { flexDirection: "row", alignItems: "center", gap: 8 },
   title: { fontSize: 18, fontFamily: "Inter_600SemiBold" },
   headerActions: { flexDirection: "row", gap: 8 },
   actionBtn: { width: 36, height: 36, borderRadius: 9, alignItems: "center", justifyContent: "center" },
@@ -268,16 +252,9 @@ const styles = StyleSheet.create({
   profileTop: { alignItems: "center", gap: 12 },
   photoContainer: { position: "relative" },
   photo: { width: 100, height: 100, borderRadius: 50 },
-  photoPlaceholder: {
-    width: 100, height: 100, borderRadius: 50,
-    borderWidth: 2, alignItems: "center", justifyContent: "center",
-  },
+  photoPlaceholder: { width: 100, height: 100, borderRadius: 50, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   initials: { fontSize: 36, fontFamily: "Inter_700Bold" },
-  cameraOverlay: {
-    position: "absolute", bottom: 0, right: 0,
-    width: 28, height: 28, borderRadius: 14,
-    alignItems: "center", justifyContent: "center",
-  },
+  cameraOverlay: { position: "absolute", bottom: 0, right: 0, width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   jerseyBadge: { flexDirection: "row", gap: 8, alignItems: "center" },
   jersey: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, borderWidth: 1 },
   jerseyNum: { fontSize: 16, fontFamily: "Inter_700Bold" },

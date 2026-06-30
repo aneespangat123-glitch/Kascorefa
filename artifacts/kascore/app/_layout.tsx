@@ -29,6 +29,7 @@ function RootLayoutNav() {
       <Stack.Screen name="player/add" />
       <Stack.Screen name="player/[id]" />
       <Stack.Screen name="reports" />
+      <Stack.Screen name="settings" />
     </Stack>
   );
 }
@@ -42,9 +43,7 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync();
-    }
+    if (fontsLoaded || fontError) SplashScreen.hideAsync();
   }, [fontsLoaded, fontError]);
 
   if (!fontsLoaded && !fontError) return null;

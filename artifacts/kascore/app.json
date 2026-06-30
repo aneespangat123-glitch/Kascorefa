@@ -14,13 +14,23 @@
       "backgroundColor": "#0C0F0C"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "KASCORE uses the camera to take player profile photos.",
+        "NSPhotoLibraryUsageDescription": "KASCORE accesses your photo library to select player profile photos."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#0C0F0C"
-      }
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "package": "com.kascore.academy"
     },
     "web": {
       "favicon": "./assets/images/icon.png"
@@ -34,7 +44,14 @@
       ],
       "expo-font",
       "expo-web-browser",
-      "expo-image-picker"
+      "expo-image-picker",
+      "expo-document-picker",
+      [
+        "expo-sqlite",
+        {
+          "enableFTS": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
